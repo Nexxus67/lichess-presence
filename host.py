@@ -79,8 +79,10 @@ def game_label(game, username, game_id):
         if not username and players.get(other, {}).get('aiLevel') is not None:
             opponent = players[other]
             break
-        user = players.get(side, {}).get('user') or {}
-        if username and (user.get('id') or user.get('name', '')).lower() == username.lower():
+        # The tab title identifies the opponent when page access is disabled.
+        player = other if username.startswith('@') else side
+        user = players.get(player, {}).get('user') or {}
+        if username and (user.get('id') or user.get('name', '')).lower() == username.removeprefix('@').lower():
             opponent = players.get(other)
             break
     else:
@@ -96,6 +98,8 @@ def game_label(game, username, game_id):
     if moves is None:
         moves = len((game.get('moves') or '').split())
     mode = 'UltraBullet' if speed.lower() == 'ultrabullet' else speed.capitalize()
+    if game.get('rated') is False:
+        mode = 'Casual ' + mode
     variant = game.get('variant')
     if variant and variant != 'standard':
         mode += ' · ' + variant[0].upper() + variant[1:]
@@ -115,7 +119,7 @@ def current_game(username, game_id, cached):
         gate.seek(0)
         if time.time() < float(gate.read() or 0):
             return cached
-        endpoint = f'api/user/{username}/current-game' if username else f'game/export/{game_id}'
+        endpoint = f'api/user/{username}/current-game' if username and not username.startswith('@') else f'game/export/{game_id}'
         request = urllib.request.Request(
             f'https://lichess.org/{endpoint}?opening=true',
             headers={'Accept': 'application/json'})
@@ -138,7 +142,7 @@ def presence_labels(labels):
         if message != previous:
             previous, live = message, None
         label, _, context = (message or '').partition('|')
-        match = re.fullmatch(r'([\w-]{0,30})\|([a-zA-Z0-9]{8})', context, re.ASCII)
+        match = re.fullmatch(r'(@?[\w-]{1,30}|)\|([a-zA-Z0-9]{8})', context, re.ASCII)
         if match and (match[1] or re.fullmatch(r'Playing AI level [1-8]', label)):
             try:
                 live = current_game(*match.groups(), live)

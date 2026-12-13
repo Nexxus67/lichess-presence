@@ -43,3 +43,8 @@ assert.equal(browserLabel('https://lichess.org/game/abcdefgh/black#3', null, 'Me
 assert.equal(browserLabel('https://lichess.org.example.com/training'), '')
 assert.equal(browserLabel('https://lichess.org/abcdefgh', null, 'Play Stockfish level 5 • lichess.org'), 'Playing AI level 5||abcdefgh')
 assert.equal(browserLabel('https://lichess.org/abcdefgh#3', null, "Me vs Stockfish level 5 - King's Gambit • lichess.org"), 'Analyzing a chess game')
+check('/abcdefgh', '10+0 • Casual • Rapid', 'Playing Casual Rapid')
+for (const turn of ['Waiting for opponent', 'Your turn']) {
+  const title = turn + ' - Play A-Rival • lichess.org'
+  assert.equal(browserLabel('https://lichess.org/abcdefgh1234', null, title), 'Playing chess|@A-Rival|abcdefgh')
+}

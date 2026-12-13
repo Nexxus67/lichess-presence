@@ -21,9 +21,11 @@ function activity(doc, path) {
   const ai = title.match(/\b(?:stockfish|AI)\s*(?:(?:level|nivel|lvl)\s*)?([1-8])\b/i)
   const aiLabel = game && ai && !/\bvs\b|spectator/i.test(title)
     ? 'Playing AI level ' + ai[1] + '||' + game[1] : null
+  const opponent = title.match(/ - Play ([\w-]{1,30}) • lichess\.org$/i)
+  const rival = opponent && !/\bvs\b|spectator/i.test(title) ? '@' + opponent[1] : null
   if (!meta && !analysis && !(game && doc.querySelector('main.round, .round__app'))) {
     if (game && /\bvs\b.+ - /.test(title) && !title.includes('• spectator')) return 'Analyzing a chess game'
-    return aiLabel || 'Browsing Lichess'
+    return aiLabel || (game && rival ? ['Playing chess', rival, game[1]].join('|') : 'Browsing Lichess')
   }
   const info = (meta?.querySelector('.header') ?? meta)?.textContent ?? ''
   const speed = info.match(/\b(UltraBullet|Bullet|Blitz|Rapid|Classical|Correspondence)\b/i)
@@ -39,8 +41,7 @@ function activity(doc, path) {
   if (doc.querySelector('.rcontrols .result, .game__meta .status')) return 'Reviewing a ' + mode + ' game'
   if (title.includes('• spectator')) return 'Watching ' + mode
   if (aiLabel) return aiLabel
-  const labelPlaying = 'Playing ' + mode
-  const user = doc.body?.dataset.user || doc.querySelector('#user_tag')?.textContent?.trim()
-  // Only the public game ID and signed-in username go to the local helper.
+  const labelPlaying = 'Playing ' + (/\bcasual\b/i.test(info) ? 'Casual ' : '') + mode
+  const user = doc.body?.dataset.user || doc.querySelector('#user_tag')?.textContent?.trim() || rival
   return user && game ? [labelPlaying, user, game[1]].join('|') : labelPlaying
 }
