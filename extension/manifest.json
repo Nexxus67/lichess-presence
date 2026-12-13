@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Lichess Presence",
+  "version": "1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2SJft8715qLCec5o0ffXG998Ry4phVN2M7Dd8e6fE+ab3h1yMyrQYuKpYFKDysAa+LnWz5UWOBNXYiowsNW3YCpmm0s7g88+/9Vkekgnnl1cg2e3YFeL4qJlJPHd9xAz+SANMo2JUXXWsq3i63QphCc6SBs92jA6i5pSr12o+72inZ98NiPMRg6dd3YZwx5vX98kvLxptr96lc8OgHy45nBc8lxKAwH6lX+lAbCvBxiAcC667qY4ilW5DoaocditPDGIBs/aHW3M3xG5FRXznH7953YOihjVCBDRptS/QennZsa3/EdAsIGuIP+OnW2ewIArCDGjd718JbuiiXCJVQIDAQAB",
+  "permissions": ["nativeMessaging"],
+  "background": {"service_worker": "bridge.js", "scripts": ["bridge.js"]},
+  "browser_specific_settings": {"gecko": {"id": "presence@lichess.local"}},
+  "content_scripts": [{
+    "matches": ["https://lichess.org/*"],
+    "js": ["activity.js", "tab.js"]
+  }]
+}
