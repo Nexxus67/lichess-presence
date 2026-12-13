@@ -63,3 +63,7 @@ To uninstall, remove the extension and delete `local.lichess_presence.json` from
 node test.js
 python3 test_host.py
 ```
+
+## License
+
+MIT. See `LICENSE`.
