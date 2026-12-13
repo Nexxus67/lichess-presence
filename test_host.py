@@ -25,6 +25,17 @@ for player, name in [({}, 'Anonymous'), (dict(aiLevel=4), 'AI level 4')]:
     players = dict(game['players'], white=player)
     assert host.game_label(dict(game, players=players), 'me', 'abcdefgh').startswith(name + ' (—)')
 
+casual = dict(game, rated=False, moves='e4 c5 c4',
+              opening=dict(name='Sicilian Defense: Staunton-Cochrane Variation'))
+assert host.game_label(casual, '@unknown', 'abcdefgh') is None
+with tempfile.TemporaryDirectory() as folder, patch('tempfile.gettempdir', return_value=folder), \
+        patch('urllib.request.urlopen') as fetch:
+    fetch.return_value.__enter__.return_value.read.return_value = json.dumps(casual)
+    label = next(host.presence_labels(['Playing chess|@rival|abcdefgh']))
+    assert label == 'Rival (1700) · Casual Rapid · Sicilian Defense: Staunton-Cochrane Variation · 3 moves'
+    assert label == host.game_label(casual, 'me', 'abcdefgh')
+    assert fetch.call_args.args[0].full_url == 'https://lichess.org/game/export/abcdefgh?opening=true'
+
 stockfish = dict(game, speed='correspondence', moves='e4 e5 f4 exf4 Nf3',
                  players=dict(game['players'], white=dict(aiLevel=5)),
                  opening=dict(name="King's Gambit Accepted: King's Knight Gambit"))

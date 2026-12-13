@@ -18,7 +18,7 @@ This installs a login service, or restarts it. Allow Automation for your browser
 
 Every five seconds the service reads the selected tab in each browser's front window. It prefers Brave when Brave is frontmost and Safari otherwise. The activity stays while a Lichess tab is selected, even after you switch to Discord. Switch both browsers away from Lichess to clear it. URLs are never sent anywhere.
 
-Without page access the watcher only sees the URL and tab title. For games against Stockfish it then requests the public Lichess export using the eight-character game ID. Full details against human opponents need either the extension or Safari/Brave's "Allow JavaScript from Apple Events". Be aware that this setting is browser-wide: it also lets any other app with Automation permission run scripts in your pages. I would leave it off.
+Without page access the watcher uses the URL and tab title. For Stockfish games and English titles like “Your turn - Play Rival • lichess.org”, it checks the opponent against the public game export. You can leave “Allow JavaScript from Apple Events” off.
 
 Logs go to `~/Library/Logs/local.lichess-presence.log`. To uninstall:
 
@@ -48,7 +48,7 @@ To uninstall, remove the extension and delete `local.lichess_presence.json` from
 ## What leaves your machine
 
 - Your activity text goes to Discord, which shows it on your profile.
-- During games against people, your signed-in username and the game ID go to Lichess's public API (`/api/user/<name>/current-game`). This is how it shows opponent, rating, speed, variant, opening and move count. Lichess delays live moves by three moves.
+- For signed-in games with page access, the helper requests `/api/user/<name>/current-game` from Lichess. For title detection it requests `/game/export/<public game ID>`. It uses the response to show the opponent, rating, casual status, speed, variant, opening and move count. Live moves are delayed, so the opening may take a few moves to appear.
 - That's it. Nothing is authenticated and there is no analytics.
 
 ## Known limitations
